@@ -1,0 +1,5 @@
+history.db*
+report.html
+conversations.json
+tokens.csv
+__pycache__/
