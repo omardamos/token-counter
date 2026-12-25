@@ -8,7 +8,7 @@ See how many Claude tokens each of your projects uses, by project, model and dat
 
 ## Quick look in the browser
 
-Open `index.html` and choose your Claude Code logs folder:
+Open [the live page](https://omardamos.github.io/token-counter/) or `index.html`, and choose your Claude Code logs folder:
 
 - Windows: `%USERPROFILE%\.claude\projects`
 - macOS or Linux: `~/.claude/projects`

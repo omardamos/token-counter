@@ -10,7 +10,7 @@
 
 ## تجربة سريعة في المتصفح
 
-افتح `index.html` واختر مجلد سجلات Claude Code:
+افتح [الصفحة المباشرة](https://omardamos.github.io/token-counter/) أو `index.html`، واختر مجلد سجلات Claude Code:
 
 - ويندوز: `%USERPROFILE%\.claude\projects`
 - ماك أو لينكس: `~/.claude/projects`
