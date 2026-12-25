@@ -1,0 +1,40 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover tests
+      - name: Run the Windows launchers
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $logs = "$env:USERPROFILE\.claude\projects\C--demo"
+          New-Item -ItemType Directory -Force $logs | Out-Null
+          '{"type":"assistant","requestId":"r","cwd":"C:\\demo-project","timestamp":"2026-12-01T10:00:00.000Z","message":{"id":"a","model":"m","usage":{"input_tokens":1234,"output_tokens":5}}}' | Set-Content "$logs\s.jsonl"
+          cmd /c "run.bat < nul"
+          if ($LASTEXITCODE) { throw "run.bat failed" }
+          if (-not (Select-String -Quiet -SimpleMatch 'demo-project' report.html)) { throw "report is missing the project" }
+          cmd /c "daily-on.bat < nul"
+          schtasks /Query /TN ClaudeTokenCounter /V /FO LIST
+          if ($LASTEXITCODE) { throw "daily task was not created" }
+          Remove-Item report.html
+          schtasks /Run /TN ClaudeTokenCounter
+          for ($i = 0; $i -lt 20 -and -not (Test-Path report.html); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path report.html)) { throw "daily task did not rebuild the report" }
+          cmd /c "daily-off.bat < nul"
+          schtasks /Query /TN ClaudeTokenCounter 2>$null
+          if (-not $LASTEXITCODE) { throw "daily task was not removed" }
+          exit 0
